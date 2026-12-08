@@ -1,0 +1,19 @@
+{
+  "name": "rakit",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rakit — manajemen proyek software (Agile · Scrum · Kanban). Frontend React (Vite) + API serverless Node di Vercel + PostgreSQL Neon.",
+  "engines": { "node": "22.x" },
+  "scripts": {
+    "migrate": "node scripts/migrate.mjs",
+    "build": "node scripts/migrate.mjs && npm --prefix frontend install --no-audit --no-fund && npm --prefix frontend run build",
+    "dev:api": "node scripts/dev-server.mjs",
+    "dev:web": "npm --prefix frontend run dev",
+    "test": "node tests/run.mjs"
+  },
+  "dependencies": {
+    "nodemailer": "^6.9.16",
+    "pg": "^8.13.1"
+  }
+}
