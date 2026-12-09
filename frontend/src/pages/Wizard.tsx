@@ -12,7 +12,7 @@ import {
   TEAM_COLORS,
   TEAM_FOCUS_IDEAS,
 } from '../lib/templates';
-import { addDays, today } from '../lib/util';
+import { addDays, makeProjectKey, today } from '../lib/util';
 
 interface TeamDraft {
   uid: string;
@@ -50,6 +50,7 @@ export default function Wizard() {
   // 1 · dasar
   const [name, setName] = useState('');
   const [key, setKey] = useState('');
+  const [keyTouched, setKeyTouched] = useState(false); // true bila pengguna mengetik kode sendiri
   const [description, setDescription] = useState('');
   const [start, setStart] = useState(today());
   const [target, setTarget] = useState(addDays(today(), 90));
@@ -186,10 +187,37 @@ export default function Wizard() {
         <div className="card stack">
           <div className="form-grid two">
             <Field label="Nama proyek">
-              <input className="input" value={name} onChange={(e) => setName(e.target.value)} placeholder="mis. Aplikasi Kasir Warung" autoFocus />
+              <input
+                className="input"
+                value={name}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setName(v);
+                  if (!keyTouched) setKey(makeProjectKey(v));
+                }}
+                placeholder="mis. Aplikasi Kasir Warung"
+                autoFocus
+              />
             </Field>
-            <Field label="Kode singkat" hint="2–6 huruf untuk label, mis. KSR.">
-              <input className="input" value={key} maxLength={6} onChange={(e) => setKey(e.target.value.toUpperCase())} placeholder="KSR" />
+            <Field
+              label="Kode singkat"
+              hint={keyTouched ? 'Diatur manual. Kosongkan untuk kembali otomatis.' : 'Dibuat otomatis dari nama proyek, boleh diubah.'}
+            >
+              <input
+                className="input"
+                value={key}
+                maxLength={6}
+                onChange={(e) => {
+                  const v = e.target.value.toUpperCase();
+                  setKey(v);
+                  // dikosongkan → kembali otomatis mengikuti nama proyek
+                  if (v === '') {
+                    setKeyTouched(false);
+                    setKey(makeProjectKey(name));
+                  } else setKeyTouched(true);
+                }}
+                placeholder="KSR"
+              />
             </Field>
           </div>
           <Field label="Deskripsi">

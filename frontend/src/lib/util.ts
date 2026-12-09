@@ -31,6 +31,46 @@ export const diffDays = (a: string, b: string) =>
 /** Tanggal lokal dari timestamp ISO (UTC) milik server. */
 export const localDate = (ts: string) => iso(new Date(ts));
 
+// ───────── kode singkat proyek ─────────
+
+/** Kata umum yang tidak berguna untuk singkatan ("Aplikasi Kasir" → cukup "Kasir"). */
+const KEY_SKIP = new Set([
+  'aplikasi', 'app', 'sistem', 'website', 'web', 'proyek', 'project',
+  'dan', 'untuk', 'di', 'ke', 'dari', 'yang', 'the', 'of', 'for', 'and', 'a', 'an',
+]);
+const noVowels = (w: string) => w.replace(/[AEIOU]/g, '');
+
+/**
+ * Membuat kode singkat 2–6 karakter (huruf besar) dari nama proyek.
+ * - 1 kata        : huruf pertama + konsonan berikutnya  → "Kasir" = KSR, "Rakit" = RKT
+ * - 2 kata        : 2 huruf dari kata pertama + inisial kata kedua → "Kasir Warung" = KSW
+ * - 3 kata atau + : inisial tiap kata (maks. 6)           → "Portal Informasi Kampus" = PIK
+ */
+export function makeProjectKey(name: string): string {
+  const clean = name
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toUpperCase();
+  const all = clean.split(/[^A-Z0-9]+/).filter(Boolean);
+  const base = all.filter((w) => !/^\d+$/.test(w)); // angka murni diabaikan bila ada kata lain
+  const pool = base.length ? base : all;
+  const words = pool.filter((w) => !KEY_SKIP.has(w.toLowerCase()));
+  const use = words.length ? words : pool;
+  if (use.length === 0) return '';
+
+  if (use.length === 1) {
+    const w = use[0];
+    if (w.length <= 3) return w;
+    const skeleton = w[0] + noVowels(w.slice(1));
+    return (skeleton.length >= 3 ? skeleton : w).slice(0, 3);
+  }
+  if (use.length === 2) {
+    const extra = noVowels(use[0].slice(1))[0];
+    return extra ? use[0][0] + extra + use[1][0] : use[0][0] + use[1][0];
+  }
+  return use.map((w) => w[0]).join('').slice(0, 6);
+}
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
 const DAYS = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
 
